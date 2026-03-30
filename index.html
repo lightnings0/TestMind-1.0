@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>TestMind — KPSS & MEB-AGS Hazırlık</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ===================== RESET & VARS ===================== */
+:root{
+  --bg:#080810;--bg2:#0f0f1a;--bg3:#13131f;
+  --surface:#1a1a28;--surface2:#222235;
+  --border:#2a2a42;--border2:#333350;
+  --accent:#7c6fff;--accent-dim:rgba(124,111,255,.15);
+  --green:#3de88a;--green-dim:rgba(61,232,138,.12);
+  --red:#ff5c72;--red-dim:rgba(255,92,114,.12);
+  --gold:#ffb547;
+  --text:#eeeef8;--text2:#9090b5;--text3:#505070;
+  --r:14px;--r-sm:10px;
+  --sh:0 8px 32px rgba(0,0,0,.5);
+  --sh-accent:0 0 40px rgba(124,111,255,.2);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden;min-height:100vh}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;line-height:1.2}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%}
+
+/* ===================== SCROLLBAR ===================== */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ===================== UTILITY ===================== */
+.hidden{display:none!important}
+.page{padding-top:68px;min-height:100vh;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===================== NAVBAR ===================== */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:68px;display:flex;align-items:center;gap:8px;
+  padding:0 40px;
+  background:rgba(8,8,16,.88);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;letter-spacing:-.5px;color:var(--text);cursor:pointer;white-space:nowrap}
+.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:2px;margin-left:16px}
+.nav-links a{color:var(--text2);padding:6px 13px;border-radius:8px;font-size:14px;font-weight:500;transition:.18s}
+.nav-links a:hover{color:var(--text);background:var(--surface);text-decoration:none}
+.nav-auth{margin-left:auto;display:flex;align-items:center;gap:10px}
+.nav-user{display:flex;align-items:center;gap:10px}
+.nav-user span{font-size:13px;color:var(--text2);font-weight:500}
+.hamburger{display:none;background:none;border:none;color:var(--text);font-size:22px;cursor:pointer;margin-left:auto;line-height:1}
+
+/* ===================== BUTTONS ===================== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:var(--r-sm);font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff;padding:11px 26px;font-size:14px}
+.btn-primary:hover{background:#6a5ee8;transform:translateY(-1px);box-shadow:var(--sh-accent)}
+.btn-primary.lg{padding:14px 34px;font-size:16px;border-radius:var(--r)}
+.btn-primary.sm{padding:7px 16px;font-size:13px}
+.btn-primary.full{width:100%}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);padding:11px 26px;font-size:14px}
+.btn-ghost:hover{background:var(--surface);border-color:var(--border2)}
+.btn-ghost.lg{padding:14px 34px;font-size:16px;border-radius:var(--r)}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border);padding:10px 22px;font-size:14px}
+.btn-outline:hover{color:var(--text);border-color:var(--text2)}
+.btn-outline.lg{padding:14px 34px;font-size:16px}
+.btn-success{background:var(--green);color:#06120c;padding:10px 22px;font-size:14px;font-weight:700}
+.btn-success:hover{background:#30d478}
+.btn-danger{background:var(--red);color:#fff;padding:10px 22px;font-size:14px}
+
+/* ===================== MOBILE MENU ===================== */
+.mobile-menu{
+  position:fixed;top:68px;left:0;right:0;z-index:199;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:12px 24px 16px;display:flex;flex-direction:column;gap:2px;
+}
+.mobile-menu a{color:var(--text);padding:10px 0;font-size:15px;font-weight:500;border-bottom:1px solid var(--border)}
+
+/* ===================== HERO ===================== */
+.hero{
+  position:relative;overflow:hidden;
+  min-height:calc(100vh - 68px);
+  display:flex;align-items:center;justify-content:center;
+  padding:60px 40px;
+}
+.hero-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);animation:blobFloat 9s ease-in-out infinite}
+.b1{width:700px;height:700px;background:var(--accent);opacity:.08;top:-200px;left:-150px}
+.b2{width:500px;height:500px;background:var(--red);opacity:.07;bottom:-100px;right:0;animation-delay:-3.5s}
+.b3{width:350px;height:350px;background:var(--green);opacity:.05;top:30%;left:55%;animation-delay:-6s}
+@keyframes blobFloat{
+  0%,100%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(25px,-18px) scale(1.04)}
+  66%{transform:translate(-15px,12px) scale(.97)}
+}
+/* Grid noise overlay */
+.hero-bg::after{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(124,111,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(124,111,255,.03) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.hero-content{position:relative;max-width:780px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:28px}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--text2);padding:7px 18px;border-radius:100px;font-size:13px;font-weight:500;
+}
+.hero-badge::before{content:'✦';color:var(--accent);font-size:11px}
+.hero-content h1{font-size:clamp(40px,7vw,82px);font-weight:800;letter-spacing:-2.5px;color:var(--text)}
+.hero-content h1 em{
+  font-style:normal;
+  background:linear-gradient(120deg,var(--accent) 0%,var(--red) 60%,var(--gold) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-content p{font-size:clamp(15px,2vw,18px);color:var(--text2);max-width:520px;font-weight:300;line-height:1.7}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.hero-stats{display:flex;gap:48px;padding-top:12px;border-top:1px solid var(--border);width:100%;justify-content:center}
+.stat{display:flex;flex-direction:column;align-items:center;gap:2px}
+.stat span{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat label{font-size:12px;color:var(--text3);font-weight:500;letter-spacing:.5px}
+
+/* ===================== SECTIONS ===================== */
+.section{padding:80px 40px;max-width:1100px;margin:0 auto}
+.section-label{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.section-title{font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-1px;margin-bottom:48px}
+
+/* Feature cards */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.feature-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:30px 26px;transition:.3s;
+  position:relative;overflow:hidden;
+}
+.feature-card::before{
+  content:'';position:absolute;inset:0;opacity:0;transition:.3s;
+  background:radial-gradient(circle at 50% 0%,var(--accent-dim),transparent 70%);
+}
+.feature-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.feature-card:hover::before{opacity:1}
+.fc-icon{font-size:34px;margin-bottom:14px}
+.feature-card h3{font-size:17px;font-weight:700;margin-bottom:8px}
+.feature-card p{color:var(--text2);font-size:13px;font-weight:300;line-height:1.6}
+
+/* Category cards */
+.cat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.cat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:40px 36px;cursor:pointer;
+  transition:.3s;position:relative;overflow:hidden;
+}
+.cat-card::after{content:'→';position:absolute;bottom:28px;right:28px;font-size:22px;color:var(--text3);transition:.3s}
+.cat-card:hover{transform:translateY(-6px)}
+.cat-card.kpss:hover{border-color:var(--accent);box-shadow:0 12px 40px rgba(124,111,255,.18)}
+.cat-card.kpss:hover::after{color:var(--accent);transform:translateX(5px)}
+.cat-card.meb:hover{border-color:var(--red);box-shadow:0 12px 40px rgba(255,92,114,.18)}
+.cat-card.meb:hover::after{color:var(--red);transform:translateX(5px)}
+.cat-icon{font-size:44px;margin-bottom:18px}
+.cat-card h3{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:8px}
+.cat-card p{color:var(--text2);font-size:14px}
+
+/* ===================== PAGE HEADER ===================== */
+.page-header{max-width:900px;margin:0 auto;padding:56px 40px 36px}
+.breadcrumb{font-size:12px;color:var(--text3);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.breadcrumb a{color:var(--text3)}
+.breadcrumb a:hover{color:var(--accent)}
+.breadcrumb span{color:var(--text3)}
+.page-header h1{font-size:clamp(26px,5vw,46px);font-weight:800;letter-spacing:-1px}
+.page-desc{color:var(--text2);margin-top:10px;font-size:14px;font-weight:300;max-width:600px}
+
+/* ===================== SUB CATS ===================== */
+.sub-categories,.option-cards{max-width:900px;margin:0 auto;padding:0 40px 80px}
+.sub-cat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:24px 28px;cursor:pointer;
+  transition:.25s;display:flex;align-items:center;gap:18px;position:relative;
+  margin-bottom:12px;
+}
+.sub-cat-card:hover{border-color:var(--accent);transform:translateX(5px);background:var(--surface2)}
+.sc-badge{
+  background:var(--accent);color:#fff;
+  padding:4px 12px;border-radius:100px;
+  font-size:11px;font-weight:700;letter-spacing:.8px;white-space:nowrap;flex-shrink:0;
+}
+.sc-badge.meb{background:var(--red)}
+.sub-cat-card h3{font-size:18px;font-weight:700;flex:1}
+.sub-cat-card p{color:var(--text2);font-size:13px;flex:2}
+.sc-arrow{font-size:20px;color:var(--text3);transition:.25s;flex-shrink:0}
+.sub-cat-card:hover .sc-arrow{color:var(--accent);transform:translateX(5px)}
+
+/* ===================== OPTION CARDS ===================== */
+.option-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding:0 40px 80px}
+.option-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:32px 24px;cursor:pointer;
+  transition:.25s;text-align:center;
+}
+.option-card:hover{transform:translateY(-5px);border-color:var(--accent);box-shadow:var(--sh-accent)}
+.oc-icon{font-size:38px;margin-bottom:14px}
+.option-card h3{font-size:16px;font-weight:700;margin-bottom:6px}
+.option-card p{color:var(--text2);font-size:12px;margin-bottom:10px;line-height:1.5}
+.oc-tag{display:inline-block;background:var(--accent-dim);color:var(--accent);padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700}
+
+/* ===================== TOPICS ===================== */
+.topics-grid{max-width:1100px;margin:0 auto;padding:0 40px 80px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.topic-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:26px;cursor:pointer;transition:.25s;
+  border-top:3px solid transparent;
+}
+.topic-card:hover{transform:translateY(-4px);box-shadow:var(--sh)}
+.topic-card.c1{border-top-color:var(--accent)}
+.topic-card.c2{border-top-color:var(--red)}
+.topic-card.c3{border-top-color:var(--green)}
+.topic-card.c4{border-top-color:var(--gold)}
+.topic-exam-badge{font-size:10px;font-weight:700;letter-spacing:1px;padding:3px 10px;border-radius:100px;display:inline-block;margin-bottom:12px}
+.b-kpss{background:var(--accent-dim);color:var(--accent)}
+.b-meb{background:var(--red-dim);color:var(--red)}
+.topic-icon{font-size:30px;margin-bottom:10px}
+.topic-card h3{font-size:17px;font-weight:700;margin-bottom:4px}
+.topic-card p{font-size:12px;color:var(--text2)}
+
+/* ===================== TOPIC DETAIL ===================== */
+.topic-subjects{max-width:780px;margin:0 auto;padding:0 40px 80px;display:flex;flex-direction:column;gap:10px}
+.subject-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden}
+.subject-header{padding:16px 22px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:.18s;user-select:none}
+.subject-header:hover{background:var(--surface2)}
+.sub-icon{font-size:18px}
+.sub-title{font-weight:600;font-size:15px;flex:1}
+.sub-toggle{color:var(--text3);transition:transform .3s;font-size:14px}
+.sub-toggle.open{transform:rotate(180deg)}
+.subject-body{padding:0 22px;max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s}
+.subject-body.open{max-height:800px;padding:16px 22px 20px}
+.subject-body h4{font-family:'Syne',sans-serif;font-size:14px;color:var(--text);margin:14px 0 7px}
+.subject-body h4:first-child{margin-top:0}
+.subject-body p,.subject-body ul,.subject-body li{font-size:13px;color:var(--text2);line-height:1.8;font-weight:300}
+.subject-body ul{padding-left:18px}
+.subject-body li{margin-bottom:4px}
+
+/* ===================== QUIZ ===================== */
+#page-quiz{padding-top:88px;max-width:760px;margin:0 auto}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;padding:0 40px;margin-bottom:12px}
+.quiz-cat-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase}
+.quiz-progress-label{font-size:12px;color:var(--text3);margin-top:3px}
+.quiz-timer{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--text2)}
+.quiz-bar{height:4px;background:var(--surface);margin:0 40px 32px;border-radius:100px}
+.quiz-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--red));border-radius:100px;transition:width .4s ease}
+.quiz-body{padding:0 40px 80px}
+.q-num{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:10px}
+.q-text{
+  font-size:clamp(15px,2.5vw,18px);font-weight:500;color:var(--text);
+  line-height:1.7;margin-bottom:28px;
+  padding:22px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+}
+.options{display:flex;flex-direction:column;gap:9px;margin-bottom:28px}
+.opt-btn{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:14px 18px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;
+  font-size:14px;color:var(--text);transition:.18s;
+  display:flex;align-items:flex-start;gap:12px;
+}
+.opt-btn:hover:not(.answered){border-color:var(--accent);background:var(--accent-dim)}
+.opt-btn.selected{border-color:var(--accent);background:var(--accent-dim)}
+.opt-btn.correct{border-color:var(--green);background:var(--green-dim)}
+.opt-btn.wrong{border-color:var(--red);background:var(--red-dim)}
+.opt-letter{
+  width:26px;height:26px;border-radius:50%;background:var(--surface2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px;transition:.18s;
+}
+.opt-btn.selected .opt-letter{background:var(--accent);color:#fff}
+.opt-btn.correct .opt-letter{background:var(--green);color:#06120c}
+.opt-btn.wrong .opt-letter{background:var(--red);color:#fff}
+.opt-text{flex:1;line-height:1.5}
+.explanation-box{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:var(--r-sm);padding:14px 18px;font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6}
+.explanation-box strong{color:var(--gold);display:block;margin-bottom:4px;font-size:12px;letter-spacing:1px}
+.quiz-nav{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ===================== RESULT ===================== */
+#page-result{padding:88px 40px 80px}
+.result-container{max-width:580px;margin:0 auto;text-align:center}
+.result-emoji{font-size:60px;margin-bottom:14px;animation:bounce .6s ease}
+@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.result-container h1{font-size:32px;font-weight:800;margin-bottom:8px}
+.result-container>p{color:var(--text2);font-size:15px;margin-bottom:36px}
+.result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px}
+.rs-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:18px 10px;text-align:center}
+.rs-card span{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;display:block;margin-bottom:4px}
+.rs-card label{font-size:11px;color:var(--text3);font-weight:500}
+.rs-card.c-correct span{color:var(--green)}
+.rs-card.c-wrong span{color:var(--red)}
+.rs-card.c-empty span{color:var(--text3)}
+.rs-card.c-score span{color:var(--accent)}
+.result-chart-wrap{width:200px;height:200px;margin:0 auto 32px}
+.review-title{font-family:'Syne',sans-serif;font-size:17px;text-align:left;margin-bottom:14px}
+.review-item{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:14px 18px;margin-bottom:9px;text-align:left;
+}
+.review-item.r-correct{border-left:3px solid var(--green)}
+.review-item.r-wrong{border-left:3px solid var(--red)}
+.review-item.r-empty{border-left:3px solid var(--text3)}
+.review-q-text{font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:7px}
+.review-ans{font-size:12px;display:flex;gap:10px;flex-wrap:wrap}
+.review-ans span{font-weight:600}
+.review-green{color:var(--green)}
+.review-red{color:var(--red)}
+.review-grey{color:var(--text3)}
+.review-exp{font-size:11px;color:var(--text3);margin-top:5px;line-height:1.5}
+.result-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+
+/* ===================== DASHBOARD ===================== */
+#page-dashboard{padding:88px 40px 80px;max-width:1100px;margin:0 auto}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:36px}
+.dash-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;display:flex;align-items:center;gap:14px}
+.ds-icon{font-size:28px}
+.ds-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--accent);display:block;line-height:1}
+.ds-lbl{font-size:12px;color:var(--text3);margin-top:3px}
+.dash-section{margin-bottom:36px}
+.dash-section h2{font-size:20px;font-weight:700;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.test-hist-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:9px;
+}
+.thi-name{font-weight:600;font-size:14px;flex:1}
+.thi-detail{font-size:12px;color:var(--text2)}
+.thi-date{font-size:11px;color:var(--text3)}
+.thi-score{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--accent);min-width:48px;text-align:right}
+.sp-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:13px 18px;margin-bottom:9px}
+.sp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sp-name{font-size:13px;font-weight:600}
+.sp-pct{font-size:12px;color:var(--text2)}
+.sp-bar{height:5px;background:var(--surface2);border-radius:100px;overflow:hidden}
+.sp-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:100px;transition:width 1.2s ease}
+.empty-msg{color:var(--text3);font-size:13px;text-align:center;padding:28px;background:var(--surface);border-radius:var(--r-sm);border:1px solid var(--border)}
+.empty-msg a{color:var(--accent)}
+
+/* ===================== AUTH ===================== */
+.auth-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.auth-box{
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:20px;padding:36px;width:100%;max-width:400px;
+  position:relative;box-shadow:0 24px 80px rgba(0,0,0,.7);
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.auth-close{
+  position:absolute;top:14px;right:14px;
+  background:var(--surface2);border:none;color:var(--text2);
+  width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;
+  display:flex;align-items:center;justify-content:center;transition:.18s;
+}
+.auth-close:hover{background:var(--border);color:var(--text)}
+.auth-logo{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:24px}
+.auth-logo span{color:var(--accent)}
+.auth-tabs{display:flex;gap:4px;background:var(--surface);border-radius:10px;padding:4px;margin-bottom:24px}
+.auth-tab{flex:1;padding:8px;border:none;background:transparent;color:var(--text2);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:.18s}
+.auth-tab.active{background:var(--accent);color:#fff}
+.auth-form{display:flex;flex-direction:column;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:12px;font-weight:600;color:var(--text2)}
+.form-group input{
+  background:var(--surface2);border:1px solid var(--border);border-radius:9px;
+  padding:11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;
+  outline:none;transition:.18s;
+}
+.form-group input:focus{border-color:var(--accent);background:var(--surface)}
+.form-group input::placeholder{color:var(--text3)}
+.auth-hint{font-size:12px;color:var(--text3);text-align:center;margin-top:4px}
+.auth-hint a{color:var(--accent)}
+.auth-msg{font-size:12px;text-align:center;padding:8px 12px;border-radius:8px;margin-top:4px}
+.auth-msg.err{background:var(--red-dim);color:var(--red)}
+.auth-msg.ok{background:var(--green-dim);color:var(--green)}
+
+/* ===================== TOAST ===================== */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--surface2);border:1px solid var(--border2);
+  color:var(--text);padding:10px 22px;border-radius:100px;
+  font-size:13px;font-weight:500;z-index:999;
+  box-shadow:var(--sh);animation:toastIn .3s ease;
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ===================== FOOTER ===================== */
+.footer{background:var(--bg2);border-top:1px solid var(--border);padding:56px 40px 0}
+.footer-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;padding-bottom:40px}
+.footer-brand p{color:var(--text3);font-size:13px;margin-top:10px;max-width:240px;line-height:1.7}
+.footer-links h4{font-size:13px;font-weight:700;margin-bottom:14px;color:var(--text)}
+.footer-links{display:flex;flex-direction:column;gap:0}
+.footer-links a{color:var(--text3);font-size:13px;padding:4px 0;transition:.18s}
+.footer-links a:hover{color:var(--accent);text-decoration:none}
+.footer-bottom{border-top:1px solid var(--border);text-align:center;padding:18px;color:var(--text3);font-size:12px}
+
+/* ===================== RESPONSIVE ===================== */
+@media(max-width:768px){
+  .navbar{padding:0 16px}
+  .nav-links,.nav-auth{display:none}
+  .hamburger{display:flex}
+  .hero{padding:40px 20px}
+  .hero-stats{gap:24px}
+  .section{padding:56px 20px}
+  .page-header{padding:40px 20px 24px}
+  .sub-categories,.option-cards,.topics-grid,.topic-subjects{padding-left:20px;padding-right:20px}
+  .sub-cat-card p{display:none}
+  #page-quiz{padding-top:78px}
+  .quiz-header,.quiz-bar,.quiz-body{padding-left:20px;padding-right:20px}
+  #page-result{padding:78px 20px 60px}
+  .result-stats{grid-template-columns:repeat(2,1fr)}
+  #page-dashboard{padding:78px 20px 60px}
+  .footer-inner{grid-template-columns:1fr;gap:28px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== AUTH OVERLAY ===== -->
+<div id="auth-overlay" class="auth-overlay hidden">
+  <div class="auth-box">
+    <button class="auth-close" onclick="closeAuth()">✕</button>
+    <div class="auth-logo">Test<span>Mind</span></div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Giriş Yap</button>
+      <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Kayıt Ol</button>
+    </div>
+    <div id="form-login" class="auth-form">
+      <div class="form-group"><label>E-posta</label><input type="email" id="login-email" placeholder="ornek@mail.com"/></div>
+      <div class="form-group"><label>Şifre</label><input type="password" id="login-password" placeholder="••••••••"/></div>
+      <button class="btn btn-primary full" onclick="handleLogin()">Giriş Yap</button>
+      <p class="auth-hint">Hesabın yok mu? <a href="#" onclick="switchTab('register')">Kayıt ol</a></p>
+    </div>
+    <div id="form-register" class="auth-form hidden">
+      <div class="form-group"><label>Kullanıcı Adı</label><input type="text" id="reg-username" placeholder="kullanici_adi"/></div>
+      <div class="form-group"><label>E-posta</label><input type="email" id="reg-email" placeholder="ornek@mail.com"/></div>
+      <div class="form-group"><label>Şifre</label><input type="password" id="reg-password" placeholder="En az 6 karakter"/></div>
+      <button class="btn btn-primary full" onclick="handleRegister()">Kayıt Ol</button>
+      <p class="auth-hint">Hesabın var mı? <a href="#" onclick="switchTab('login')">Giriş yap</a></p>
+    </div>
+    <div id="auth-msg"></div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+  <div class="nav-logo" onclick="showPage('home')">Test<span>Mind</span></div>
+  <div class="nav-links">
+    <a href="#" onclick="showPage('home')">Ana Sayfa</a>
+    <a href="#" onclick="showPage('categories')">Kategoriler</a>
+    <a href="#" onclick="showPage('topics')">Konu Anlatımı</a>
+    <a href="#" id="nav-dashboard" onclick="showPage('dashboard')" class="hidden">Panelim</a>
+  </div>
+  <div class="nav-auth">
+    <div id="nav-user" class="nav-user hidden">
+      <span id="nav-uname"></span>
+      <button class="btn btn-outline sm" onclick="handleLogout()">Çıkış</button>
+    </div>
+    <button id="nav-login-btn" class="btn btn-primary sm" onclick="openAuth('login')">Giriş / Kayıt</button>
+  </div>
+  <button class="hamburger" onclick="toggleMobile()">☰</button>
+</nav>
+<div class="mobile-menu hidden" id="mob-menu">
+  <a href="#" onclick="showPage('home');toggleMobile()">Ana Sayfa</a>
+  <a href="#" onclick="showPage('categories');toggleMobile()">Kategoriler</a>
+  <a href="#" onclick="showPage('topics');toggleMobile()">Konu Anlatımı</a>
+  <a href="#" id="mob-dashboard" onclick="showPage('dashboard');toggleMobile()" class="hidden">Panelim</a>
+  <button id="mob-login-btn" class="btn btn-primary sm" style="margin-top:8px" onclick="openAuth('login');toggleMobile()">Giriş / Kayıt</button>
+</div>
+
+<!-- ========================================================
+     HOME
+======================================================== -->
+<div id="page-home" class="page">
+  <section class="hero">
+    <div class="hero-bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+    <div class="hero-content">
+      <div class="hero-badge">KPSS &amp; MEB-AGS Hazırlık Platformu</div>
+      <h1>Sınava <em>Akıllıca</em><br>Hazırlan</h1>
+      <p>Son 10-15 yılın gerçek sınav soruları, deneme sınavları ve kapsamlı konu anlatımlarıyla hedefine ulaş.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary lg" onclick="showPage('categories')">Hemen Başla</button>
+        <button class="btn btn-ghost lg" onclick="openAuth('register')">Ücretsiz Kayıt</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span>15.000+</span><label>Soru</label></div>
+        <div class="stat"><span>10+ Yıl</span><label>Arşiv</label></div>
+        <div class="stat"><span>50K+</span><label>Kullanıcı</label></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section">
+    <div class="section-label">Özellikler</div>
+    <h2 class="section-title">Her İhtiyacın Burada</h2>
+    <div class="features-grid">
+      <div class="feature-card"><div class="fc-icon">📚</div><h3>Çıkmış Sorular</h3><p>2010'dan bugüne tüm KPSS ve MEB-AGS sınavlarının orijinal soruları</p></div>
+      <div class="feature-card"><div class="fc-icon">🧪</div><h3>Deneme Sınavları</h3><p>Gerçek sınav formatında, süre tutulan tam ve konu bazlı denemeler</p></div>
+      <div class="feature-card"><div class="fc-icon">🎓</div><h3>Konu Anlatımları</h3><p>Türkçe, Matematik, Tarih, Coğrafya, Vatandaşlık ve daha fazlası</p></div>
+      <div class="feature-card"><div class="fc-icon">📊</div><h3>İlerleme Takibi</h3><p>Çözdüğün testler, doğru/yanlış oranları ve gelişim grafiğin</p></div>
+    </div>
+  </div>
+
+  <div class="section" style="padding-top:0">
+    <div class="section-label">Kategoriler</div>
+    <h2 class="section-title">Hangi Sınava Hazırlanıyorsun?</h2>
+    <div class="cat-cards">
+      <div class="cat-card kpss" onclick="showPage('kpss')">
+        <div class="cat-icon">🏛️</div>
+        <h3>KPSS</h3>
+        <p>Ortaöğretim · Önlisans · Lisans</p>
+      </div>
+      <div class="cat-card meb" onclick="showPage('meb')">
+        <div class="cat-icon">📖</div>
+        <h3>MEB-AGS</h3>
+        <p>Türkçe · Matematik · Genel Kültür</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================
+     CATEGORIES
+======================================================== -->
+<div id="page-categories" class="page hidden">
+  <div class="page-header"><h1>Kategoriler</h1><p class="page-desc">Hangi sınava hazırlanmak istiyorsun?</p></div>
+  <div class="section" style="padding-top:0">
+    <div class="cat-cards">
+      <div class="cat-card kpss" onclick="showPage('kpss')"><div class="cat-icon">🏛️</div><h3>KPSS</h3><p>Ortaöğretim · Önlisans · Lisans</p></div>
+      <div class="cat-card meb" onclick="showPage('meb')"><div class="cat-icon">📖</div><h3>MEB-AGS</h3><p>Türkçe · Matematik · Genel Kültür</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================
+     KPSS
+======================================================== -->
+<div id="page-kpss" class="page hidden">
+  <div class="page-header">
+    <div class="breadcrumb"><a href="#" onclick="showPage('categories')">Kategoriler</a><span>/</span><span>KPSS</span></div>
+    <h1>KPSS</h1>
+    <p class="page-desc">Kamu Personeli Seçme Sınavı — eğitim düzeyine göre seç</p>
+  </div>
+  <div class="sub-categories">
+    <div class="sub-cat-card" onclick="showSubCat('kpss-ortaogretim')">
+      <div class="sc-badge">Ortaöğretim</div>
+      <h3>KPSS Ortaöğretim</h3>
+      <p>Lise mezunları için KPSS soruları ve denemeler</p>
+      <div class="sc-arrow">→</div>
+    </div>
+    <div class="sub-cat-card" onclick="showSubCat('kpss-onlisans')">
+      <div class="sc-badge">Önlisans</div>
+      <h3>KPSS Önlisans</h3>
+      <p>2 yıllık mezunlar için KPSS soruları ve denemeler</p>
+      <div class="sc-arrow">→</div>
+    </div>
+    <div class="sub-cat-card" onclick="showSubCat('kpss-lisans')">
+      <div class="sc-badge">Lisans</div>
+      <h3>KPSS Lisans</h3>
+      <p>4 yıllık mezunlar için KPSS soruları ve denemeler</p>
+      <div class="sc-arrow">→</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================
+     MEB
+======================================================== -->
+<div id="page-meb" class="page hidden">
+  <div class="page-header">
+    <div class="breadcrumb"><a href="#" onclick="showPage('categories')">Kategoriler</a><span>/</span><span>MEB-AGS</span></div>
+    <h1>MEB-AGS</h1>
+    <p class="page-desc">Milli Eğitim Bakanlığı Alan ve Görev Soruları</p>
+  </div>
+  <div class="sub-categories">
+    <div class="sub-cat-card" onclick="showSubCat('meb-cikmiş')">
+      <div class="sc-badge meb">Çıkmış Sorular</div>
+      <h3>Çıkmış Soru Çöz</h3>
+      <p>Geçmiş yıllarda çıkmış gerçek AGS soruları</p>
+      <div class="sc-arrow">→</div>
+    </div>
+    <div class="sub-cat-card" onclick="showSubCat('meb-deneme')">
+      <div class="sc-badge meb">Deneme</div>
+      <h3>Deneme Sınavı Çöz</h3>
+      <p>AGS formatında hazırlanmış deneme sınavları</p>
+      <div class="sc-arrow">→</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================
+     SUB CATEGORY OPTIONS
+======================================================== -->
+<div id="page-subcategory" class="page hidden">
+  <div class="page-header">
+    <div class="breadcrumb" id="sc-crumb"></div>
+    <h1 id="sc-title"></h1>
+    <p class="page-desc" id="sc-desc"></p>
+  </div>
+  <div class="option-cards" id="option-cards"></div>
+</div>
+
+<!-- ========================================================
+     TOPICS
+======================================================== -->
+<div id="page-topics" class="page hidden">
+  <div class="page-header">
+    <div class="breadcrumb"><span>Konu Anlatımları</span></div>
+    <h1>Konu Anlatımları</h1>
+    <p class="page-desc">Sınav konularını detaylıca öğren</p>
+  </div>
+  <div class="topics-grid" id="topics-grid"></div>
+</div>
+
+<!-- ========================================================
+     TOPIC DETAIL
+======================================================== -->
+<div id="page-topic-detail" class="page hidden">
+  <div class="page-header">
+    <div class="breadcrumb" id="td-crumb"></div>
+    <h1 id="td-title"></h1>
+  </div>
+  <div class="topic-subjects" id="topic-subjects"></div>
+</div>
+
+<!-- ========================================================
+     QUIZ
+======================================================== -->
+<div id="page-quiz" class="page hidden">
+  <div class="quiz-header">
+    <div>
+      <div class="quiz-cat-label" id="quiz-cat-label"></div>
+      <div class="quiz-progress-label" id="quiz-prog-label"></div>
+    </div>
+    <div class="quiz-timer">⏱ <span id="timer-txt">00:00</span></div>
+  </div>
+  <div class="quiz-bar"><div class="quiz-bar-fill" id="quiz-bar-fill"></div></div>
+  <div class="quiz-body">
+    <div class="q-num" id="q-num"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div id="exp-box" class="explanation-box hidden"><strong>💡 AÇIKLAMA</strong><span id="exp-text"></span></div>
+    <div class="quiz-nav">
+      <button class="btn btn-outline" id="btn-prev" onclick="prevQ()" style="display:none">← Önceki</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextQ()">Sonraki →</button>
+      <button class="btn btn-success hidden" id="btn-finish" onclick="finishQuiz()">Testi Bitir ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================
+     RESULT
+======================================================== -->
+<div id="page-result" class="page hidden">
+  <div class="result-container">
+    <div class="result-emoji" id="res-emoji"></div>
+    <h1 id="res-title"></h1>
+    <p id="res-sub"></p>
+    <div class="result-stats">
+      <div class="rs-card c-correct"><span id="res-correct">0</span><label>Doğru</label></div>
+      <div class="rs-card c-wrong"><span id="res-wrong">0</span><label>Yanlış</label></div>
+      <div class="rs-card c-empty"><span id="res-empty">0</span><label>Boş</label></div>
+      <div class="rs-card c-score"><span id="res-score">%0</span><label>Başarı</label></div>
+    </div>
+    <div class="result-chart-wrap"><canvas id="res-chart" width="200" height="200"></canvas></div>
+    <div class="review-title">Soru İnceleme</div>
+    <div id="review-list"></div>
+    <div class="result-actions">
+      <button class="btn btn-primary lg" onclick="showPage('categories')">Kategorilere Dön</button>
+      <button class="btn btn-ghost lg" onclick="retryQuiz()">Tekrar Çöz</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================
+     DASHBOARD
+======================================================== -->
+<div id="page-dashboard" class="page hidden">
+  <div class="page-header">
+    <h1>Panelim 👋 <span id="dash-uname"></span></h1>
+    <p class="page-desc">Çözdüğün testler ve gelişimin</p>
+  </div>
+  <div class="dash-grid">
+    <div class="dash-stat"><div class="ds-icon">📝</div><div><span class="ds-val" id="ds-tests">—</span><div class="ds-lbl">Çözülen Test</div></div></div>
+    <div class="dash-stat"><div class="ds-icon">✅</div><div><span class="ds-val" id="ds-correct">—</span><div class="ds-lbl">Toplam Doğru</div></div></div>
+    <div class="dash-stat"><div class="ds-icon">❌</div><div><span class="ds-val" id="ds-wrong">—</span><div class="ds-lbl">Toplam Yanlış</div></div></div>
+    <div class="dash-stat"><div class="ds-icon">🎯</div><div><span class="ds-val" id="ds-acc">—</span><div class="ds-lbl">Başarı Oranı</div></div></div>
+  </div>
+  <div class="dash-section"><h2>Son Testler</h2><div id="recent-tests"></div></div>
+  <div class="dash-section"><h2>Konu Performansı</h2><div id="subj-perf"></div></div>
+</div>
+
+<!-- ========================================================
+     FOOTER
+======================================================== -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="nav-logo" style="cursor:default">Test<span>Mind</span></div>
+      <p>KPSS ve MEB-AGS sınavlarına en iyi şekilde hazırlanmanı sağlıyoruz.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Kategoriler</h4>
+      <a href="#" onclick="showPage('kpss')">KPSS</a>
+      <a href="#" onclick="showPage('meb')">MEB-AGS</a>
+      <a href="#" onclick="showPage('topics')">Konu Anlatımı</a>
+    </div>
+    <div class="footer-links">
+      <h4>Hesap</h4>
+      <a href="#" onclick="openAuth('login')">Giriş Yap</a>
+      <a href="#" onclick="openAuth('register')">Kayıt Ol</a>
+      <a href="#" onclick="showPage('dashboard')">Panelim</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 TestMind. Tüm hakları saklıdır.</div>
+</footer>
+
+<script>
+/* ============================================================
+   SUPABASE CONFIG  — kendi bilgilerinizi girin
+   ============================================================ */
+const SB_URL  = 'https://KPSS.supabase.co';
+const SB_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxhc3B2bGN1cnRtZnh5a3h5cHZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4MzQwNjEsImV4cCI6MjA5MDQxMDA2MX0.ZQ6OtCtocjYyU8DS9r26Bs1VgjXdH4VJQS_gjVfkgfU';
+let sb = null;
+try {
+  const { createClient } = supabase;
+  sb = createClient(SB_URL, SB_KEY);
+} catch(e) { console.warn('Supabase yüklenemedi, demo mod aktif'); }
+
+/* ============================================================
+   SORU VERİTABANI
+   ============================================================ */
+const QUESTIONS = {
+  "kpss-ortaogretim-cikmiş":[
+    {id:"ko1",year:2023,subject:"Türkçe",text:"\"Kelebek\" sözcüğünde kaç hece vardır?",opts:["1","2","3","4","5"],ans:2,exp:"Ke-le-bek: 3 heceli."},
+    {id:"ko2",year:2023,subject:"Matematik",text:"Bir sayının 3 katının 5 fazlası 20 ise bu sayı kaçtır?",opts:["3","4","5","6","7"],ans:2,exp:"3x+5=20 → x=5"},
+    {id:"ko3",year:2022,subject:"Türkçe",text:"Aşağıdaki cümlelerin hangisinde 'de' bağlacı doğru kullanılmıştır?",opts:["Bugün hava soğuktu, bende üşüdüm.","Kardeşim de benimle geldi.","Kitabı okuyabildim de anlayamadım.","Sende gitmek istiyormuşsun.","Havalar ısındımı, bende dışarı çıkarım."],ans:1,exp:"'de' bağlacı ayrı yazılır. B şıkkı doğrudur."},
+    {id:"ko4",year:2022,subject:"Matematik",text:"12, 18 ve 24 sayılarının OBEB'i kaçtır?",opts:["2","3","4","6","12"],ans:3,exp:"OBEB = 2×3 = 6"},
+    {id:"ko5",year:2021,subject:"Türkçe",text:"Aşağıdaki sözcüklerin hangisinde ünlü düşmesi yoktur?",opts:["bıçak","omuz","burun","alın","boyun"],ans:0,exp:"Bıçak sözcüğünde ünlü düşmesi yoktur."},
+    {id:"ko6",year:2021,subject:"Matematik",text:"Bir dikdörtgenin uzun kenarı 15 cm, kısa kenarı 8 cm ise köşegeni kaç cm'dir?",opts:["13","15","17","19","23"],ans:2,exp:"√(15²+8²)=√289=17"},
+    {id:"ko7",year:2020,subject:"Matematik",text:"%20 indirim yapılan bir ürünün indirimli fiyatı 160 TL ise asıl fiyatı kaç TL'dir?",opts:["180","192","200","210","240"],ans:2,exp:"x×0.8=160 → x=200"},
+    {id:"ko8",year:2019,subject:"Matematik",text:"5 sınavın ortalaması 72, ilk 3 sınavın ortalaması 70 ise son 2 sınavın ortalaması kaçtır?",opts:["72","74","75","76","78"],ans:2,exp:"5×72=360, 3×70=210 → son2=(360-210)/2=75"},
+    {id:"ko9",year:2019,subject:"Türkçe",text:"Aşağıdaki cümlelerden hangisinde noktalama yanlışı vardır?",opts:["Türkiye, Asya ve Avrupa kıtalarında yer alan bir ülkedir.","Bugün hava; rüzgarlı, soğuk ve yağmurlu.","Ali, okula gitmek istemiyor.","İstanbul'da doğdum büyüdüm.","Siz de mi Brütüs?"],ans:3,exp:"'doğdum' ile 'büyüdüm' arasına virgül konulmalıdır."},
+    {id:"ko10",year:2018,subject:"Matematik",text:"A = {1,2,3,4,5} kümesinin eleman sayısı kaçtır?",opts:["3","4","5","6","7"],ans:2,exp:"Kümede 5 eleman var."}
+  ],
+  "kpss-onlisans-cikmiş":[
+    {id:"kon1",year:2023,subject:"Türkçe",text:"Aşağıdaki cümlelerin hangisinde 'dolayısıyla' doğru kullanılmıştır?",opts:["Senden dolayı kabul ettim.","Hasta olmasından dolayı.","Hastalığı dolayısıyla okula gelemedi.","Para olmadığından dolayı.","Geç kalmasından dolayı."],ans:2,exp:"'Dolayısıyla' zarf olarak doğru kullanılmıştır."},
+    {id:"kon2",year:2023,subject:"Matematik",text:"log₂8 + log₃9 kaçtır?",opts:["4","5","6","7","8"],ans:1,exp:"log₂8=3, log₃9=2 → 5"},
+    {id:"kon3",year:2022,subject:"Tarih",text:"Hangi antlaşma Kurtuluş Savaşı'nda Batı Cephesi mücadelesini sona erdirdi?",opts:["Mondros","Sevr","Mudanya","Lozan","Ankara"],ans:2,exp:"Mudanya Ateşkesi, 11 Ekim 1922"},
+    {id:"kon4",year:2022,subject:"Coğrafya",text:"Türkiye'de en fazla yağış hangi iklim bölgesinde görülür?",opts:["Karadeniz","Akdeniz","Karasal","Marmara","Geçiş"],ans:0,exp:"Karadeniz kıyıları en yağışlı bölgedir."},
+    {id:"kon5",year:2021,subject:"Vatandaşlık",text:"Türkiye Anayasası'na göre olağanüstü hal en fazla kaç ay ilan edilebilir?",opts:["1","2","3","4","6"],ans:2,exp:"Madde 120 — en çok 3 ay."},
+    {id:"kon6",year:2021,subject:"Matematik",text:"f(x)=3x²-2x+1 fonksiyonunun x=2'deki türevi kaçtır?",opts:["8","9","10","11","12"],ans:2,exp:"f'(x)=6x-2, f'(2)=10"},
+    {id:"kon7",year:2020,subject:"Türkçe",text:"'Mavi' sözcüğü aşağıdaki cümlelerin hangisinde sıfat görevindedir?",opts:["Gökyüzü mavidir.","Maviye bayılırım.","Mavi gözlü çocuk geldi.","O mavi sever.","Mavi çok güzel bir renk."],ans:2,exp:"'Mavi gözlü' ifadesinde 'mavi' ismi niteler → sıfat."},
+    {id:"kon8",year:2020,subject:"Tarih",text:"Atatürk'ün 'Nutuk'u okuduğu kongre hangisidir?",opts:["Erzurum","Sivas","Kurultay","CHP 2. Kurultayı","TBMM"],ans:3,exp:"Nutuk, 1927 CHP 2. Kurultayı'nda okunmuştur."},
+    {id:"kon9",year:2019,subject:"Coğrafya",text:"Türkiye'nin en büyük gölü hangisidir?",opts:["Tuz","Van","Beyşehir","Eğirdir","İznik"],ans:1,exp:"Van Gölü, Türkiye'nin en büyük gölüdür."},
+    {id:"kon10",year:2019,subject:"Matematik",text:"Bir işi A 10 günde, B 15 günde yapıyor. Birlikte kaç günde yapar?",opts:["4","5","6","7","8"],ans:2,exp:"1/10+1/15=5/30=1/6 → 6 gün"}
+  ],
+  "kpss-lisans-cikmiş":[
+    {id:"kl1",year:2023,subject:"Türkçe",text:"'Sarma uyak' için doğru şema hangisidir?",opts:["abab","aabb","abba","aaaa","abcb"],ans:2,exp:"Sarma uyak şeması: abba"},
+    {id:"kl2",year:2023,subject:"Matematik",text:"∫(2x+3)dx = ?",opts:["x²+3x","x²+3x+C","2x²+3x+C","x²+3+C","2x+C"],ans:1,exp:"∫(2x+3)dx = x²+3x+C"},
+    {id:"kl3",year:2022,subject:"Tarih",text:"Soyadı Kanunu hangi yılda çıkarıldı?",opts:["1928","1932","1934","1936","1938"],ans:2,exp:"Soyadı Kanunu: 21 Haziran 1934"},
+    {id:"kl4",year:2022,subject:"Coğrafya",text:"En seyrek nüfuslu bölgemiz hangisidir?",opts:["Güneydoğu","Doğu Anadolu","İç Anadolu","Karadeniz","Ege"],ans:1,exp:"Doğu Anadolu en seyrek nüfusludur."},
+    {id:"kl5",year:2021,subject:"Vatandaşlık",text:"TBMM kaç milletvekiliyle çalışır?",opts:["450","500","550","600","650"],ans:3,exp:"2017 değişikliğiyle 600 milletvekiline çıkarıldı."},
+    {id:"kl6",year:2023,subject:"Güncel Bilgiler",text:"Cumhuriyet'in 100. yılı ne zaman kutlandı?",opts:["23 Nisan 2023","19 Mayıs 2023","29 Ekim 2023","30 Ağustos 2023","10 Kasım 2023"],ans:2,exp:"29 Ekim 2023, Cumhuriyet'in 100. yılı."},
+    {id:"kl7",year:2021,subject:"Türkçe",text:"Aşağıdaki cümlelerin hangisinde isim tamlaması vardır?",opts:["Güzel bir çocuk","Ahşap masa","Arabanın camı","Çalışkan öğrenci","Hızlı koşmak"],ans:2,exp:"'Arabanın camı' belirtili isim tamlamasıdır."},
+    {id:"kl8",year:2020,subject:"Tarih",text:"Harf İnkılabı hangi yılda gerçekleşti?",opts:["1924","1925","1926","1928","1930"],ans:3,exp:"Harf İnkılabı: 1 Kasım 1928"},
+    {id:"kl9",year:2020,subject:"Matematik",text:"lim(x→2) (x²-4)/(x-2) = ?",opts:["0","2","4","6","∞"],ans:2,exp:"=(x+2)(x-2)/(x-2)=x+2 → 4"},
+    {id:"kl10",year:2019,subject:"Coğrafya",text:"Türkiye'nin en uzun nehri hangisidir?",opts:["Sakarya","Kızılırmak","Yeşilırmak","Fırat","Seyhan"],ans:1,exp:"Kızılırmak, 1355 km ile en uzun nehrimizdir."}
+  ],
+  "meb-cikmiş-cikmiş":[
+    {id:"m1",year:2023,subject:"Türkçe",text:"'Acı' sözcüğü hangi cümlede mecaz anlamda kullanılmıştır?",opts:["Bu çorba çok acı.","Limonun suyu acıdır.","Bu gerçeği öğrenmek çok acı oldu.","İlaç acı olduğu için içemiyorum.","Biber acısı ağzımı yaktı."],ans:2,exp:"Duygusal anlam → mecaz kullanım."},
+    {id:"m2",year:2023,subject:"Matematik",text:"Bir öğretmenin maaşının %25'i 3750 TL ise toplam maaşı kaç TL'dir?",opts:["12000","14000","15000","16000","18000"],ans:2,exp:"x×0.25=3750 → x=15000"},
+    {id:"m3",year:2022,subject:"Türkçe",text:"Aşağıdaki cümlelerden hangisinde özne-yüklem uyumsuzluğu vardır?",opts:["Öğrenciler derse çalışıyor.","Herkes sınavdan geçti.","Biz bu konuyu anlıyoruz.","Siz de bizimle gelecek misiniz?","Ben ve arkadaşlarım okula gidiyorum."],ans:4,exp:"Çoğul özne için 'gidiyoruz' olmalıydı."},
+    {id:"m4",year:2022,subject:"Matematik",text:"2³ × 2⁴ ÷ 2² işleminin sonucu kaçtır?",opts:["16","32","64","128","256"],ans:1,exp:"2^(3+4-2)=2⁵=32"},
+    {id:"m5",year:2021,subject:"Türkçe",text:"'Kitap okumayı çok seviyorum.' cümlesinde 'okumayı' sözcüğünün türü nedir?",opts:["Fiil","Fiilimsi (mastar)","İsim","Sıfat","Zarf"],ans:1,exp:"İsim-fiil eki almış fiilimsidir."},
+    {id:"m6",year:2021,subject:"Matematik",text:"Bir üçgenin iç açıları toplamı kaç derecedir?",opts:["90°","120°","180°","270°","360°"],ans:2,exp:"Her üçgende iç açılar toplamı 180°'dir."},
+    {id:"m7",year:2020,subject:"Türkçe",text:"Aşağıdaki sözcüklerin hangisi yapım eki almıştır?",opts:["geldi","geldim","gelecek","geliş","geliyordu"],ans:3,exp:"'geliş' sözcüğü '-iş' yapım ekiyle türetilmiştir."},
+    {id:"m8",year:2020,subject:"Matematik",text:"Bir sınıfta 30 öğrencinin 12'si kız ise erkek oranı yüzde kaçtır?",opts:["%20","%30","%40","%50","%60"],ans:4,exp:"18/30×100 = %60"},
+    {id:"m9",year:2019,subject:"Türkçe",text:"'Ağzından bal damlıyor.' cümlesi hangi anlam özelliğini taşır?",opts:["Gerçek anlam","Yan anlam","Mecaz anlam","Terim anlam","Deyim"],ans:4,exp:"Bu kalıplaşmış söz öbeği bir deyimdir."},
+    {id:"m10",year:2019,subject:"Matematik",text:"√144 + √25 kaçtır?",opts:["13","17","19","21","23"],ans:1,exp:"12+5=17"}
+  ]
+};
+
+/* Boş kategori için mock sorular */
+function mockQs(n=10){
+  const res=[];
+  for(let i=1;i<=n;i++) res.push({
+    id:'mock'+i,year:2020+Math.floor(Math.random()*4),
+    subject:['Türkçe','Matematik','Tarih','Coğrafya'][i%4],
+    text:`Bu ${i}. demo sorusudur. Gerçek sorularınızı data.js'e ekleyebilirsiniz.`,
+    opts:['Birinci seçenek','İkinci seçenek','Üçüncü seçenek','Dördüncü seçenek','Beşinci seçenek'],
+    ans:Math.floor(Math.random()*5),exp:'Açıklama eklenecek.'
+  });
+  return res;
+}
+
+/* ============================================================
+   KONU ANLATIMI
+   ============================================================ */
+const TOPICS=[
+  {id:'turkce',name:'Türkçe',icon:'📝',colorClass:'c1',exam:'kpss',desc:'Ses bilgisi, sözcük türleri, yazım ve anlam',
+    subs:[
+      {icon:'🔤',title:'Ses Bilgisi',body:`<h4>Ünlüler</h4><ul><li>Türkçede 8 ünlü: a, e, ı, i, o, ö, u, ü</li><li><b>Kalın:</b> a,ı,o,u &nbsp; <b>İnce:</b> e,i,ö,ü</li><li><b>Düz:</b> a,e,ı,i &nbsp; <b>Yuvarlak:</b> o,ö,u,ü</li></ul><h4>Ses Olayları</h4><ul><li>Ünlü uyumları (büyük/küçük)</li><li>Ünsüz benzeşmesi: sert ünsüzden sonra ek sertleşir</li><li>Ünlü düşmesi, ünsüz düşmesi, kaynaşma</li></ul>`},
+      {icon:'📚',title:'Sözcük Türleri',body:`<h4>İsim</h4><ul><li>Özel isim: Ali, Ankara</li><li>Cins ismi: insan, masa</li></ul><h4>Sıfat</h4><ul><li>Niteleme: güzel kız, soğuk hava</li><li>Belirtme: bu kitap, üç elma</li></ul><h4>Fiil</h4><ul><li>Kılış, oluş ve durum bildirir</li><li>Çekim eki alır</li></ul><h4>Zarf</h4><ul><li>Zaman: dün, bugün</li><li>Yer-yön: ileri, geri</li><li>Miktar: çok, az</li></ul>`},
+      {icon:'✍️',title:'Yazım & Noktalama',body:`<h4>Büyük Harf</h4><ul><li>Cümle başı, özel isimler, unvanlar</li></ul><h4>Ayrı/Bitişik Yazım</h4><ul><li>Bağlaç 'de': ayrı (o da geldi)</li><li>Soru eki 'mi': ayrı (geldi mi?)</li></ul><h4>Noktalama</h4><ul><li>Nokta: cümle sonu, kısaltma</li><li>Virgül: sıralama, yan cümle</li><li>İki nokta: açıklama, alıntı</li></ul>`}
+    ]},
+  {id:'matematik',name:'Matematik',icon:'🔢',colorClass:'c2',exam:'kpss',desc:'Sayılar, cebir, geometri ve istatistik',
+    subs:[
+      {icon:'🔢',title:'Sayılar & İşlemler',body:`<h4>Temel Konular</h4><ul><li>EBOB / EKOK</li><li>Yüzde hesapları: Artış x×(1+r/100), Azalış x×(1-r/100)</li><li>Oran-orantı: Doğru / Ters</li></ul>`},
+      {icon:'📐',title:'Geometri',body:`<h4>Üçgen</h4><ul><li>İç açılar toplamı = 180°</li><li>Alan = (taban×yükseklik)/2</li><li>Pisagor: a²+b²=c²</li></ul><h4>Daire</h4><ul><li>Çevre = 2πr &nbsp; Alan = πr²</li></ul>`},
+      {icon:'📊',title:'Olasılık & İstatistik',body:`<h4>Ortalama</h4><ul><li>Aritmetik: Toplam / Eleman sayısı</li></ul><h4>Olasılık</h4><ul><li>P(A) = İstenen / Toplam</li><li>P(A') = 1 - P(A)</li></ul>`}
+    ]},
+  {id:'tarih',name:'Tarih',icon:'🏛️',colorClass:'c3',exam:'kpss',desc:'Osmanlı, Kurtuluş Savaşı ve Cumhuriyet',
+    subs:[
+      {icon:'⚔️',title:'Kurtuluş Savaşı',body:`<h4>Önemli Tarihler</h4><ul><li>Mondros Ateşkesi: 30 Ekim 1918</li><li>Samsun'a çıkış: 19 Mayıs 1919</li><li>TBMM açılışı: 23 Nisan 1920</li><li>Mudanya: 11 Ekim 1922</li><li>Lozan: 24 Temmuz 1923</li></ul>`},
+      {icon:'🇹🇷',title:'Cumhuriyet İnkılapları',body:`<h4>Kronoloji</h4><ul><li>Saltanat kaldırıldı: 1922</li><li>Cumhuriyet ilan edildi: 1923</li><li>Halifelik kaldırıldı: 1924</li><li>Harf İnkılabı: 1928</li><li>Soyadı Kanunu: 1934</li></ul>`}
+    ]},
+  {id:'cografya',name:'Coğrafya',icon:'🗺️',colorClass:'c4',exam:'kpss',desc:'Türkiye ve Dünya coğrafyası',
+    subs:[
+      {icon:'🏔️',title:'Türkiye Bölgeleri',body:`<ul><li><b>Marmara:</b> En kalabalık, sanayi güçlü</li><li><b>Ege:</b> Zeytinlik, turizm</li><li><b>Akdeniz:</b> Narenciye, turizm</li><li><b>Karadeniz:</b> Çay, fındık</li><li><b>İç Anadolu:</b> Tahıl, bozkır</li><li><b>Doğu Anadolu:</b> Seyrek nüfus</li><li><b>Güneydoğu:</b> Pamuk, petrol</li></ul>`}
+    ]},
+  {id:'vatandaslik',name:'Vatandaşlık',icon:'⚖️',colorClass:'c1',exam:'kpss',desc:'Anayasa, haklar ve devlet yapısı',
+    subs:[
+      {icon:'📜',title:'Anayasa Temelleri',body:`<h4>Temel İlkeler</h4><ul><li>Demokratik, laik, sosyal hukuk devleti</li><li>Egemenlik kayıtsız şartsız milletindir</li></ul><h4>Yasama-Yürütme-Yargı</h4><ul><li>TBMM: 600 mv, 5 yıl</li><li>Cumhurbaşkanı: 5 yıl, max 2 dönem</li></ul>`}
+    ]},
+  {id:'meb-turkce',name:'Türkçe (AGS)',icon:'📝',colorClass:'c2',exam:'meb',desc:'MEB-AGS Türkçe konuları',
+    subs:[
+      {icon:'📖',title:'Anlama-Anlatma',body:`<h4>Paragraf Soruları</h4><ul><li>Ana düşünce tespiti</li><li>Bağlam analizi</li><li>Sözcük anlamı, deyim, atasözü</li></ul>`}
+    ]},
+  {id:'meb-mat',name:'Matematik (AGS)',icon:'🔢',colorClass:'c3',exam:'meb',desc:'MEB-AGS Matematik konuları',
+    subs:[
+      {icon:'➕',title:'Temel Aritmetik',body:`<h4>İşlem Önceliği</h4><ul><li>Parantez → Üslü → ×÷ → +-</li></ul><h4>Problem Çeşitleri</h4><ul><li>İşçi-iş, havuz, hareket</li><li>Hız×Süre=Yol</li></ul>`}
+    ]}
+];
+
+/* ============================================================
+   ALT KATEGORİ META
+   ============================================================ */
+const CAT_META={
+  'kpss-ortaogretim':{title:'KPSS Ortaöğretim',desc:'Lise mezunları için',
+    opts:[{icon:'📋',title:'Çıkmış Soru Çöz',desc:'2010–2023 gerçek sorular',tag:'10+ Sınav',key:'cikmiş'},
+          {icon:'🧪',title:'Deneme Sınavı',desc:'Sınav formatında',tag:'Sınırsız',key:'deneme'},
+          {icon:'📖',title:'Konu Bazlı Test',desc:'Derse göre filtrele',tag:'Türkçe & Mat',key:'konu'}]},
+  'kpss-onlisans':{title:'KPSS Önlisans',desc:'2 yıllık mezunlar için',
+    opts:[{icon:'📋',title:'Çıkmış Soru Çöz',desc:'2010–2023 gerçek sorular',tag:'8+ Sınav',key:'cikmiş'},
+          {icon:'🧪',title:'Deneme Sınavı',desc:'Sınav formatında',tag:'Sınırsız',key:'deneme'},
+          {icon:'📖',title:'Konu Bazlı Test',desc:'5 ders',tag:'5 Ders',key:'konu'}]},
+  'kpss-lisans':{title:'KPSS Lisans',desc:'4 yıllık mezunlar için',
+    opts:[{icon:'📋',title:'Çıkmış Soru Çöz',desc:'2010–2023 gerçek sorular',tag:'10+ Sınav',key:'cikmiş'},
+          {icon:'🧪',title:'Deneme Sınavı',desc:'Sınav formatında',tag:'Sınırsız',key:'deneme'},
+          {icon:'📖',title:'Konu Bazlı Test',desc:'6 ders',tag:'6 Ders',key:'konu'},
+          {icon:'📊',title:'Yıla Göre Çöz',desc:'2010–2023',tag:'Yıl Seç',key:'yil'}]},
+  'meb-cikmiş':{title:'MEB-AGS Çıkmış',desc:'Geçmiş yıl AGS soruları',
+    opts:[{icon:'📋',title:'Çıkmış Soru Çöz',desc:'Tüm yıllar karışık',tag:'7+ Sınav',key:'cikmiş'},
+          {icon:'📊',title:'Yıla Göre Çöz',desc:'2016–2023',tag:'Yıl Seç',key:'yil'}]},
+  'meb-deneme':{title:'MEB-AGS Deneme',desc:'AGS formatında denemeler',
+    opts:[{icon:'🧪',title:'Tam Deneme',desc:'40 soru, gerçek format',tag:'40 Soru',key:'deneme'},
+          {icon:'📖',title:'Konu Bazlı',desc:'Türkçe veya Matematik',tag:'20 Soru',key:'konu'}]}
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let currentUser=null;
+let quiz={qs:[],ans:{},cur:0,cat:'',start:null,timer:null};
+let lastQuizKey='';
+
+/* ============================================================
+   INIT
+   ============================================================ */
+window.addEventListener('DOMContentLoaded',async()=>{
+  await checkAuth();
+  showPage('home');
+});
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+async function checkAuth(){
+  if(!sb) return;
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(session){ currentUser=session.user; await fetchProfile(currentUser.id); }
+    sb.auth.onAuthStateChange(async(ev,ses)=>{
+      if(ev==='SIGNED_IN'&&ses){ currentUser=ses.user; await fetchProfile(currentUser.id); closeAuth(); showToast('Hoş geldiniz! 👋'); }
+      if(ev==='SIGNED_OUT'){ currentUser=null; clearUserUI(); }
+    });
+  }catch(e){}
+}
+async function fetchProfile(id){
+  try{
+    const {data}=await sb.from('profiles').select('username').eq('id',id).single();
+    setUserUI(data?.username||currentUser.email.split('@')[0]);
+  }catch(e){ setUserUI(currentUser.email.split('@')[0]); }
+}
+function setUserUI(uname){
+  document.getElementById('nav-uname').textContent=uname;
+  document.getElementById('nav-user').classList.remove('hidden');
+  document.getElementById('nav-login-btn').classList.add('hidden');
+  document.getElementById('nav-dashboard').classList.remove('hidden');
+  document.getElementById('mob-dashboard').classList.remove('hidden');
+  document.getElementById('mob-login-btn').classList.add('hidden');
+  document.getElementById('dash-uname').textContent=uname+'!';
+}
+function clearUserUI(){
+  document.getElementById('nav-user').classList.add('hidden');
+  document.getElementById('nav-login-btn').classList.remove('hidden');
+  document.getElementById('nav-dashboard').classList.add('hidden');
+  document.getElementById('mob-dashboard').classList.add('hidden');
+  document.getElementById('mob-login-btn').classList.remove('hidden');
+}
+function openAuth(tab){ document.getElementById('auth-overlay').classList.remove('hidden'); switchTab(tab); }
+function closeAuth(){ document.getElementById('auth-overlay').classList.add('hidden'); document.getElementById('auth-msg').textContent=''; document.getElementById('auth-msg').className=''; }
+document.getElementById('auth-overlay').addEventListener('click',e=>{ if(e.target===document.getElementById('auth-overlay')) closeAuth(); });
+function switchTab(t){
+  ['login','register'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('active',x===t);
+    document.getElementById('form-'+x).classList.toggle('hidden',x!==t);
+  });
+  document.getElementById('auth-msg').textContent='';
+}
+async function handleLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pwd=document.getElementById('login-password').value;
+  if(!email||!pwd){ showAuthMsg('E-posta ve şifre gerekli.','err'); return; }
+  if(!sb){ showAuthMsg('Supabase bağlantısı yok. supabase-config ayarlarını yapın.','err'); return; }
+  try{
+    const {error}=await sb.auth.signInWithPassword({email,password:pwd});
+    if(error) showAuthMsg(error.message,'err'); else showAuthMsg('Giriş başarılı!','ok');
+  }catch(e){ showAuthMsg('Bağlantı hatası.','err'); }
+}
+async function handleRegister(){
+  const uname=document.getElementById('reg-username').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const pwd=document.getElementById('reg-password').value;
+  if(!uname||!email||!pwd){ showAuthMsg('Tüm alanları doldurun.','err'); return; }
+  if(pwd.length<6){ showAuthMsg('Şifre en az 6 karakter.','err'); return; }
+  if(!sb){ showAuthMsg('Supabase bağlantısı yok.','err'); return; }
+  try{
+    const {error}=await sb.auth.signUp({email,password:pwd,options:{data:{username:uname}}});
+    if(error) showAuthMsg(error.message,'err'); else showAuthMsg('Kayıt başarılı! E-postanızı onaylayın.','ok');
+  }catch(e){ showAuthMsg('Bağlantı hatası.','err'); }
+}
+async function handleLogout(){
+  if(sb) try{ await sb.auth.signOut(); }catch(e){}
+  currentUser=null; clearUserUI(); showPage('home'); showToast('Çıkış yapıldı.');
+}
+function showAuthMsg(txt,type){ const el=document.getElementById('auth-msg'); el.textContent=txt; el.className='auth-msg '+type; }
+
+/* ============================================================
+   PAGE NAV
+   ============================================================ */
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.add('hidden'));
+  const t=document.getElementById('page-'+p);
+  if(t){ t.classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'}); }
+  if(p==='topics') renderTopics();
+  if(p==='dashboard'){ if(!currentUser){ openAuth('login'); return; } loadDashboard(); }
+}
+
+/* ============================================================
+   SUB CATEGORY
+   ============================================================ */
+function showSubCat(key){
+  const meta=CAT_META[key]; if(!meta) return;
+  const crumb=document.getElementById('sc-crumb');
+  const parts=key.split('-');
+  const parentPage=parts[0]==='meb'?'meb':'kpss';
+  crumb.innerHTML=`<a href="#" onclick="showPage('${parentPage}')">Kategoriler / ${parentPage.toUpperCase()}</a><span>/</span><span>${meta.title}</span>`;
+  document.getElementById('sc-title').textContent=meta.title;
+  document.getElementById('sc-desc').textContent=meta.desc;
+  document.getElementById('option-cards').innerHTML=meta.opts.map(o=>`
+    <div class="option-card" onclick="startQuizFlow('${key}','${o.key}')">
+      <div class="oc-icon">${o.icon}</div>
+      <h3>${o.title}</h3>
+      <p>${o.desc}</p>
+      <span class="oc-tag">${o.tag}</span>
+    </div>`).join('');
+  showPage('subcategory');
+}
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+function startQuizFlow(catKey,optKey){
+  const dbKey=`${catKey}-${optKey}`;
+  lastQuizKey=dbKey;
+  let qs=QUESTIONS[dbKey]||[];
+  if(!qs.length) qs=mockQs(10);
+  qs=[...qs].sort(()=>Math.random()-.5);
+  beginQuiz(qs,dbKey);
+}
+function beginQuiz(qs,catLabel){
+  if(quiz.timer) clearInterval(quiz.timer);
+  quiz={qs,ans:{},cur:0,cat:catLabel,start:Date.now(),timer:null};
+  quiz.timer=setInterval(()=>{
+    const s=Math.floor((Date.now()-quiz.start)/1000);
+    document.getElementById('timer-txt').textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  },1000);
+  document.getElementById('quiz-cat-label').textContent=catLabel.replace(/-/g,' ').toUpperCase();
+  renderQ();
+  showPage('quiz');
+}
+function renderQ(){
+  const {qs,cur,ans}=quiz;
+  const q=qs[cur],total=qs.length;
+  const LETTERS=['A','B','C','D','E'];
+  const userAns=ans[cur];
+  const answered=userAns!==undefined;
+
+  document.getElementById('q-num').textContent=`SORU ${cur+1} / ${total}`;
+  document.getElementById('quiz-prog-label').textContent=`${cur+1} / ${total} soru`;
+  document.getElementById('q-text').textContent=q.text;
+  document.getElementById('quiz-bar-fill').style.width=((cur+1)/total*100)+'%';
+
+  document.getElementById('options').innerHTML=q.opts.map((o,i)=>{
+    let cls='opt-btn';
+    if(answered){
+      cls+=' answered';
+      if(i===q.ans) cls+=' correct';
+      else if(i===userAns) cls+=' wrong';
+    } else if(i===userAns) cls+=' selected';
+    return `<button class="${cls}" onclick="selectOpt(${i})">
+      <span class="opt-letter">${LETTERS[i]}</span>
+      <span class="opt-text">${o}</span>
+    </button>`;
+  }).join('');
+
+  const expBox=document.getElementById('exp-box');
+  if(answered&&q.exp){
+    document.getElementById('exp-text').textContent=q.exp;
+    expBox.classList.remove('hidden');
+  } else { expBox.classList.add('hidden'); }
+
+  document.getElementById('btn-prev').style.display=cur>0?'inline-flex':'none';
+  document.getElementById('btn-next').classList.toggle('hidden',cur===total-1);
+  document.getElementById('btn-finish').classList.toggle('hidden',cur!==total-1);
+}
+function selectOpt(i){
+  if(quiz.ans[quiz.cur]!==undefined) return;
+  quiz.ans[quiz.cur]=i;
+  renderQ();
+}
+function nextQ(){ if(quiz.cur<quiz.qs.length-1){ quiz.cur++; renderQ(); } }
+function prevQ(){ if(quiz.cur>0){ quiz.cur--; renderQ(); } }
+function finishQuiz(){
+  clearInterval(quiz.timer);
+  const dur=Math.floor((Date.now()-quiz.start)/1000);
+  const {qs,ans}=quiz;
+  let cor=0,wr=0,emp=0;
+  qs.forEach((q,i)=>{
+    const a=ans[i];
+    if(a===undefined) emp++;
+    else if(a===q.ans) cor++;
+    else wr++;
+  });
+  const score=Math.round(cor/qs.length*100);
+  saveResult({cor,wr,emp,score,dur});
+  showResult({qs,ans,cor,wr,emp,score});
+}
+async function saveResult({cor,wr,emp,score,dur}){
+  if(!currentUser||!sb) return;
+  try{
+    await sb.from('test_history').insert({
+      user_id:currentUser.id,
+      category:quiz.cat.split('-')[0],
+      sub_category:quiz.cat,
+      test_type:'quiz',
+      total_questions:quiz.qs.length,
+      correct:cor,wrong:wr,empty:emp,
+      score,duration_seconds:dur,
+      answers:quiz.ans
+    });
+  }catch(e){}
+}
+function showResult({qs,ans,cor,wr,emp,score}){
+  document.getElementById('res-correct').textContent=cor;
+  document.getElementById('res-wrong').textContent=wr;
+  document.getElementById('res-empty').textContent=emp;
+  document.getElementById('res-score').textContent='%'+score;
+  let em,ti,su;
+  if(score>=80){em='🎉';ti='Mükemmel!';su='Harika bir performans gösterdiniz.';}
+  else if(score>=60){em='👍';ti='İyi İş!';su='Gayet iyi. Biraz daha çalışın.';}
+  else if(score>=40){em='📚';ti='Daha Fazla Çalışın';su='Konuları tekrar gözden geçirin.';}
+  else{em='💪';ti='Devam Et!';su='Bunlar olur — çalışmaya devam edin.';}
+  document.getElementById('res-emoji').textContent=em;
+  document.getElementById('res-title').textContent=ti;
+  document.getElementById('res-sub').textContent=su;
+  drawChart(cor,wr,emp);
+  const LETTERS=['A','B','C','D','E'];
+  document.getElementById('review-list').innerHTML=qs.map((q,i)=>{
+    const a=ans[i];const isC=a===q.ans;const isEmpty=a===undefined;
+    let cls=isEmpty?'r-empty':isC?'r-correct':'r-wrong';
+    return `<div class="review-item ${cls}">
+      <div class="review-q-text">${i+1}. ${q.text.slice(0,120)}${q.text.length>120?'…':''}</div>
+      <div class="review-ans">
+        ${isEmpty?'<span class="review-grey">Boş bırakıldı</span>':''}
+        ${!isEmpty&&!isC?`<span class="review-red">Seçtiniz: ${LETTERS[a]}</span>`:''}
+        ${!isEmpty?`<span class="review-green">Doğru: ${LETTERS[q.ans]}</span>`:`<span class="review-green">Doğru: ${LETTERS[q.ans]}</span>`}
+      </div>
+      ${q.exp?`<div class="review-exp">💡 ${q.exp}</div>`:''}
+    </div>`;
+  }).join('');
+  showPage('result');
+}
+function drawChart(cor,wr,emp){
+  const cv=document.getElementById('res-chart');
+  const ctx=cv.getContext('2d');
+  const total=cor+wr+emp;
+  ctx.clearRect(0,0,200,200);
+  const data=[{v:cor,c:'#3de88a'},{v:wr,c:'#ff5c72'},{v:emp,c:'#2a2a42'}];
+  let ang=-Math.PI/2;
+  data.forEach(d=>{
+    if(!d.v) return;
+    const sl=(d.v/total)*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(100,100);ctx.arc(100,100,90,ang,ang+sl);ctx.closePath();
+    ctx.fillStyle=d.c;ctx.fill();ang+=sl;
+  });
+  ctx.beginPath();ctx.arc(100,100,56,0,Math.PI*2);ctx.fillStyle='#080810';ctx.fill();
+  ctx.fillStyle='#eeeef8';ctx.font='bold 24px Syne,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('%'+Math.round(cor/total*100),100,92);
+  ctx.font='12px DM Sans,sans-serif';ctx.fillStyle='#9090b5';ctx.fillText('Başarı',100,116);
+}
+function retryQuiz(){
+  const parts=lastQuizKey.split('-');
+  startQuizFlow(parts.slice(0,-1).join('-'),parts[parts.length-1]);
+}
+
+/* ============================================================
+   TOPICS
+   ============================================================ */
+function renderTopics(){
+  document.getElementById('topics-grid').innerHTML=TOPICS.map(t=>`
+    <div class="topic-card ${t.colorClass}" onclick="showTopicDetail('${t.id}')">
+      <span class="topic-exam-badge b-${t.exam}">${t.exam==='kpss'?'KPSS':'MEB-AGS'}</span>
+      <div class="topic-icon">${t.icon}</div>
+      <h3>${t.name}</h3>
+      <p>${t.desc}</p>
+    </div>`).join('');
+}
+function showTopicDetail(id){
+  const t=TOPICS.find(x=>x.id===id); if(!t) return;
+  document.getElementById('td-crumb').innerHTML=`<a href="#" onclick="showPage('topics')">Konu Anlatımları</a><span>/</span><span>${t.name}</span>`;
+  document.getElementById('td-title').textContent=t.icon+' '+t.name;
+  document.getElementById('topic-subjects').innerHTML=t.subs.map(s=>`
+    <div class="subject-item">
+      <div class="subject-header" onclick="toggleSub(this)">
+        <span class="sub-icon">${s.icon}</span>
+        <span class="sub-title">${s.title}</span>
+        <span class="sub-toggle">▼</span>
+      </div>
+      <div class="subject-body">${s.body}</div>
+    </div>`).join('');
+  showPage('topic-detail');
+}
+function toggleSub(hdr){
+  const body=hdr.nextElementSibling,tog=hdr.querySelector('.sub-toggle');
+  body.classList.toggle('open');tog.classList.toggle('open');
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+async function loadDashboard(){
+  if(!currentUser||!sb){ showDemoDash(); return; }
+  try{
+    const {data:hist}=await sb.from('test_history').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(20);
+    if(!hist||!hist.length){ showDemoDash(); return; }
+    const tc=hist.reduce((a,b)=>a+b.correct,0);
+    const tw=hist.reduce((a,b)=>a+b.wrong,0);
+    const acc=tc+tw>0?Math.round(tc/(tc+tw)*100):0;
+    document.getElementById('ds-tests').textContent=hist.length;
+    document.getElementById('ds-correct').textContent=tc;
+    document.getElementById('ds-wrong').textContent=tw;
+    document.getElementById('ds-acc').textContent='%'+acc;
+    document.getElementById('recent-tests').innerHTML=hist.slice(0,6).map(h=>`
+      <div class="test-hist-item">
+        <div class="thi-name">${(h.sub_category||h.category).replace(/-/g,' ').toUpperCase()}</div>
+        <div class="thi-detail">${h.correct}D / ${h.wrong}Y / ${h.empty}B</div>
+        <div class="thi-date">${new Date(h.created_at).toLocaleDateString('tr-TR')}</div>
+        <div class="thi-score">%${Math.round(h.score||0)}</div>
+      </div>`).join('');
+    const {data:sp}=await sb.from('subject_performance').select('*').eq('user_id',currentUser.id);
+    if(sp&&sp.length){
+      document.getElementById('subj-perf').innerHTML=sp.map(s=>{
+        const p=s.total>0?Math.round(s.correct/s.total*100):0;
+        return `<div class="sp-item">
+          <div class="sp-top"><span class="sp-name">${s.subject}</span><span class="sp-pct">${s.correct}/${s.total} — %${p}</span></div>
+          <div class="sp-bar"><div class="sp-fill" style="width:${p}%"></div></div>
+        </div>`;}).join('');
+    }
+  }catch(e){ showDemoDash(); }
+}
+function showDemoDash(){
+  ['ds-tests','ds-correct','ds-wrong','ds-acc'].forEach(id=>document.getElementById(id).textContent='—');
+  document.getElementById('recent-tests').innerHTML=`<div class="empty-msg">Henüz test çözmediniz. <a href="#" onclick="showPage('categories')">Hemen başlayın →</a></div>`;
+  document.getElementById('subj-perf').innerHTML=`<div class="empty-msg">Supabase bağlandıktan sonra performansınız burada görünecek.</div>`;
+}
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+function toggleMobile(){ document.getElementById('mob-menu').classList.toggle('hidden'); }
+let toastTimer=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.remove('hidden');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.add('hidden'),3000);
+}
+</script>
+</body>
+</html>
